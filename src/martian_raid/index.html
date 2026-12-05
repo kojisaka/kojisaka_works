@@ -1,0 +1,392 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<HTML>
+
+<HEAD>
+  <META http-equiv="Content-Type" content="text/html; charset=Shift_JIS">
+  <META http-equiv="Content-Style-Type" content="text/css">
+  <META name="viewport" content="width=device-width, initial-scale=1">
+  <TITLE> 火星人襲来 </TITLE>
+  <LINK REL="stylesheet" HREF="../../common.css" TYPE="text/css">
+  <STYLE>
+    <!--
+      .playArea    {margin-left:69px; margin-top:16px; background-color:#000000;}
+      .score       {color:#00FF00; background-color:#000000; margin:8px; border-style:none;
+                    font-family:monospace; font-size:14px; text-align:right;}
+      .explain     {color:#00FF00; background-color:#000000; margin:0px; border-style:none;
+                    font-family:monospace; font-size:14px; text-align:center;}
+      .numOfRBs    {color:#00FF00; background-color:#000000; margin:0px; border-style:none;
+                    font-family:monospace; font-size:14px; text-align:left;}
+    -->
+  </STYLE>
+  <SCRIPT TYPE="text/javascript"><!--
+    var xLowerLimit = 100;
+    var xUpperLimit = 700;
+    var yLowerLimit = 100;
+    var yUpperLimit = 500;
+    var numOfMartians = 55;
+    var numOfBullets = 10;
+    var IEFlag;
+    var movePageFlag;
+    var urlParam;
+    var stageNo;
+    var numOfSpares;
+    var activeFlag;
+    var numOfAlives;
+    var score;
+    var fighter  ;
+    var fighterDX;
+    var missile  ;
+    var missileDY;
+    var vMartian = new Array(numOfMartians);
+    var martianDX;
+    var vBullet = new Array(numOfBullets);
+    var idxOfBullet;
+    var restMoveCount;
+    var restShootCount;
+    var refNo;
+    function start(){
+      IEFlag = (navigator.appName.indexOf('Microsoft') >= 0);
+      movePageFlag = false;
+      urlParam = '';
+      pos = document.URL.indexOf('?');
+      if (pos >= 0) urlParam = document.URL.substring(pos + 1) + '&';
+      game_over = document.getElementById('GameOver');
+      game_over.style.left = (xLowerLimit + 100 + 40 * 5 - 140) + 'px';
+      game_over.style.top  = '-9999px';
+      stageNo = 1;
+      numOfSpares = 2;
+      activeFlag = false;
+      score = 0;
+      document.getElementById('Score').value = '';
+      fighter = new Image();
+      fighter = document.getElementById('Fighter');
+      fighter.style.top = '-9999px';
+      fighter.src = 'fighter.gif';
+      fighterDX = 0;
+      missile = new Image();
+      missile = document.getElementById('Missile');
+      missile.style.top = '-9999px';
+      missile.src = 'missile.gif';
+      missileDY = 0;
+      for (i = 0; i < numOfMartians; i++){
+        vMartian[i] = new Image();
+        vMartian[i] = document.getElementById('Martian' + i);
+        vMartian[i].style.top = '-9999px';
+        vMartian[i].src = 'martian.gif';
+      }
+      for (i = 0; i < numOfBullets; i++){
+        vBullet[i] = new Image();
+        vBullet[i] = document.getElementById('Bullet' + i);
+        vBullet[i].style.top = '-9999px';
+        vBullet[i].src = 'bullet.gif';
+      }
+      document.getElementById('Explain1').value = '移動 ----------- 左／右矢印キー';
+      document.getElementById('Explain2').value = 'ミサイル発射 --- スペースキー　';
+      document.getElementById('Explain3').value = '残党勢力 55～11 で命中 ---  10 pt.';
+      document.getElementById('Explain4').value = '残党勢力 10～３ で命中 --- 100 pt.';
+      document.getElementById('Explain5').value = '残党勢力 ２     で命中 --- 200 pt.';
+      document.getElementById('Explain6').value = '残党勢力 １     で命中 --- 500 pt.';
+      document.getElementById('NumOfRBs').value = '';
+      if (IEFlag){
+        document.onkeydown = doKeyDownForIE;
+        document.onkeyup   = doKeyUpForIE  ;
+      } else {
+        document.addEventListener('keydown', doKeyDown, false);
+        document.addEventListener('keyup'  , doKeyUp  , false);
+      }
+      refNo = 1;
+      if (urlParam != '') checkAndMovePageIfRes();
+      setTimeout('startStage()', 2000);
+    }
+    function checkAndMovePageIfRes(){
+      document.RegCheckResult.src = '../../servlet/shogi.RegChecker?' + urlParam + 'No=' + refNo;
+      refNo++;
+      setTimeout('movePageIfRes()', 1000);
+    }
+    function movePageIfRes(){
+      if (document.RegCheckResult.width == 1){
+        setTimeout('checkAndMovePageIfRes()', 3000);
+      } else {
+        setMovePageFlag();
+      }
+    }
+    function waitAndContinueStage(){
+      activeFlag = false;
+      fighter.src = 'flame.bmp';
+      if (numOfSpares <= 0){
+        game_over.src = 'game_over.gif';
+        game_over.style.top = (yLowerLimit + 160) + 'px';
+        return;
+      }
+      numOfSpares--;
+      fighterDX = 0;
+      setTimeout('continueStage()', 2000);
+    }
+    function continueStage(){
+      fighter.src = 'fighter.gif';
+      fighter.style.left = (xLowerLimit + 100 + 40 * 5 - 30) + 'px';
+      if (numOfAlives <= 0){
+        startStage();
+        return;
+      }
+      document.getElementById('NumOfRBs').value = '予備機数 ' + numOfSpares;
+      for (i = 0; i < numOfBullets; i++){
+        vBullet[i].style.top = '-9999px';
+      }
+      startLoop();
+    }
+    function waitAndStartStage(){
+      activeFlag = false;
+      stageNo++;
+      fighterDX = 0;
+      missileDY = 0;
+      setTimeout('startStage()', 2000);
+    }
+    function startStage(){
+      document.getElementById('Score').value = 'Score ' + score;
+      document.getElementById('Explain1').value = '';
+      document.getElementById('Explain2').value = '';
+      document.getElementById('Explain3').value = '';
+      document.getElementById('Explain4').value = '';
+      document.getElementById('Explain5').value = '';
+      document.getElementById('Explain6').value = 'Stage ' + stageNo;
+      document.getElementById('NumOfRBs').value = '予備機数 ' + numOfSpares;
+      fighter.style.left = (xLowerLimit + 100 + 40 * 5 - 30) + 'px';
+      fighter.style.top  = (yUpperLimit - 50) + 'px';
+      missile.style.top  = '-9999px';
+      for (i = 0; i < numOfMartians; i++){
+        vMartian[i].style.left = (xLowerLimit + 100 + 40 * (i % 11) - 14) + 'px';
+        vMartian[i].style.top  = (yLowerLimit + 40 * Math.floor(i / 11) - 14) + 'px';
+      }
+      for (i = 0; i < numOfBullets; i++){
+        vBullet[i].style.top = '-9999px';
+      }
+      idxOfBullet = 0;
+      martianDX = 10;
+      numOfAlives = numOfMartians;
+      restShootCount = restMoveCount = 1;
+      setTimeout('startLoop()', 2000);
+    }
+    function startLoop(){
+      document.getElementById('Explain6').value = '';
+      activeFlag = true;
+      executeLoop();
+    }
+    function doKeyDownForIE(){
+      return doKeyDown(event);
+    }
+    function doKeyDown(event){
+      if (! activeFlag) return;
+      if (event.keyCode == 37) fighterDX = -3;
+      if (event.keyCode == 39) fighterDX =  3;
+      if (event.keyCode == 32 && missileDY == 0){
+        missile.style.left = (parseInt(fighter.style.left) + 30) + 'px';
+        missile.style.top  = (parseInt(fighter.style.top ) - 27) + 'px';
+        missileDY = -5;
+      }
+    }
+    function doKeyUpForIE(){
+      return doKeyUp(event);
+    }
+    function doKeyUp(event){
+      if (! activeFlag) return;
+      if (event.keyCode == 37 && fighterDX < 0) fighterDX = 0;
+      if (event.keyCode == 39 && fighterDX > 0) fighterDX = 0;
+    }
+    function executeLoop(){
+      if (! activeFlag) return;
+      if (fighterDX != 0){
+        x = parseInt(fighter.style.left) + 30 + fighterDX;
+        if (x < xLowerLimit + 20) x = xLowerLimit + 20;
+        if (x > xUpperLimit - 20) x = xUpperLimit - 20;
+        fighter.style.left = (x - 30) + 'px';
+      }
+      if (missileDY != 0){
+        x = parseInt(missile.style.left);
+        y = parseInt(missile.style.top ) + 14 + missileDY;
+        for (i = 0; i < numOfMartians; i++){
+          ex = parseInt(vMartian[i].style.left) + 14;
+          ey = parseInt(vMartian[i].style.top ) + 14;
+          if (x > ex - 15 && x < ex + 15 && y > ey && y < ey + 28) break;
+        }
+        if (i < numOfMartians || y < yLowerLimit){
+          if (i < numOfMartians){
+            if (numOfMartians <= 1){
+              score += 500;
+            } else if (numOfMartians <= 2){
+              score += 200;
+            } else if (numOfMartians <= 10){
+              score += 100;
+            } else {
+              score += 10;
+            }
+            document.getElementById('Score').value = 'Score ' + score;
+            vMartian[i].style.top = '-9999px';
+            if (--numOfAlives <= 0){
+              numOfSpares++;
+              waitAndStartStage();
+              return;
+            }
+          }
+          y = -9999;
+          missileDY = 0;
+        }
+        missile.style.top = (y - 14) + 'px';
+      }
+      if (--restMoveCount <= 0){
+        forwardReqFlag = false;
+        for (i = 0; i < numOfMartians; i++){
+          x = parseInt(vMartian[i].style.left) + 14;
+          y = parseInt(vMartian[i].style.top ) + 14;
+          if (y > 0){
+            if ((martianDX < 0)? (x + martianDX < xLowerLimit):(x + martianDX > xUpperLimit)) forwardReqFlag = true;
+            if (y > yUpperLimit - 50 - 14){
+              numOfAlives = 0;
+              waitAndContinueStage();
+              return;
+            }
+          }
+        }
+        if (forwardReqFlag){
+          for (i = 0; i < numOfMartians; i++){
+            vMartian[i].style.top = (parseInt(vMartian[i].style.top) + 20) + 'px';
+          }
+          martianDX = - martianDX;
+        } else {
+          for (i = 0; i < numOfMartians; i++){
+            vMartian[i].style.left = (parseInt(vMartian[i].style.left) + martianDX) + 'px';
+          }
+        }
+        restMoveCount = numOfAlives;
+      }
+      if (--restShootCount <= 0){
+        count = Math.floor(Math.random() * numOfAlives);
+        for (i = 0; i < numOfMartians; i++){
+          if (parseInt(vMartian[i].style.top) + 14 > 0){
+            if (count <= 0){
+              vBullet[idxOfBullet].style.left = (parseInt(vMartian[i].style.left) + 14) + 'px';
+              vBullet[idxOfBullet].style.top  = (parseInt(vMartian[i].style.top ) + 29) + 'px';
+              idxOfBullet++;
+              if (idxOfBullet >= numOfBullets){
+                idxOfBullet = 0;
+              }
+              break;
+            }
+            --count;
+          }
+        }
+        restShootCount = 40;
+      }
+      for (i = 0; i < numOfBullets; i++){
+        x = parseInt(vBullet[i].style.left);
+        y = parseInt(vBullet[i].style.top ) + 14 + 3;
+        fx = parseInt(fighter.style.left) + 30;
+        fy = parseInt(fighter.style.top ) + 50;
+        if (y > fy - 64 && y < fy + 64){
+          if ((y < fy - 14)? (x > fx - 10 && x < fx + 10):(x > fx - 31 && x < fx + 31)){
+            waitAndContinueStage();
+            return;
+          }
+        }
+        if (y > yUpperLimit + 40){
+          y = -9999;
+        }
+        vBullet[i].style.top = (y - 14) + 'px';
+      }
+      setTimeout('executeLoop()', 10);
+    }
+    function setMovePageFlag(){
+      movePageFlag = true;
+    }
+  // --></SCRIPT>
+</HEAD>
+
+<BODY onLoad="start()">
+  <TABLE BORDER="0" CLASS="playArea">
+    <TR HEIGHT="520" STYLE="vertical-align:top;">
+      <TD WIDTH="640" STYLE="text-align:right;">
+        <INPUT TYPE="text" ID="Score" CLASS="score" READONLY><BR>
+        <BR><BR><BR><BR><BR><BR><BR><BR>
+        <INPUT TYPE="text" ID="Explain1" SIZE="90" CLASS="explain" READONLY><BR>
+        <INPUT TYPE="text" ID="Explain2" SIZE="90" CLASS="explain" READONLY><BR>
+        <BR>
+        <INPUT TYPE="text" ID="Explain3" SIZE="90" CLASS="explain" READONLY><BR>
+        <INPUT TYPE="text" ID="Explain4" SIZE="90" CLASS="explain" READONLY><BR>
+        <INPUT TYPE="text" ID="Explain5" SIZE="90" CLASS="explain" READONLY><BR>
+        <INPUT TYPE="text" ID="Explain6" SIZE="90" CLASS="explain" READONLY><BR>
+        <BR><BR><BR><BR><BR><BR><BR><BR><BR><BR>
+        <INPUT TYPE="text" ID="NumOfRBs" SIZE="90" CLASS="numOfRBs" READONLY>
+      </TD>
+    </TR>
+  <TABLE>
+  <IMG ID="Martian0"  STYLE="position:absolute">
+  <IMG ID="Martian1"  STYLE="position:absolute">
+  <IMG ID="Martian2"  STYLE="position:absolute">
+  <IMG ID="Martian3"  STYLE="position:absolute">
+  <IMG ID="Martian4"  STYLE="position:absolute">
+  <IMG ID="Martian5"  STYLE="position:absolute">
+  <IMG ID="Martian6"  STYLE="position:absolute">
+  <IMG ID="Martian7"  STYLE="position:absolute">
+  <IMG ID="Martian8"  STYLE="position:absolute">
+  <IMG ID="Martian9"  STYLE="position:absolute">
+  <IMG ID="Martian10" STYLE="position:absolute">
+  <IMG ID="Martian11" STYLE="position:absolute">
+  <IMG ID="Martian12" STYLE="position:absolute">
+  <IMG ID="Martian13" STYLE="position:absolute">
+  <IMG ID="Martian14" STYLE="position:absolute">
+  <IMG ID="Martian15" STYLE="position:absolute">
+  <IMG ID="Martian16" STYLE="position:absolute">
+  <IMG ID="Martian17" STYLE="position:absolute">
+  <IMG ID="Martian18" STYLE="position:absolute">
+  <IMG ID="Martian19" STYLE="position:absolute">
+  <IMG ID="Martian20" STYLE="position:absolute">
+  <IMG ID="Martian21" STYLE="position:absolute">
+  <IMG ID="Martian22" STYLE="position:absolute">
+  <IMG ID="Martian23" STYLE="position:absolute">
+  <IMG ID="Martian24" STYLE="position:absolute">
+  <IMG ID="Martian25" STYLE="position:absolute">
+  <IMG ID="Martian26" STYLE="position:absolute">
+  <IMG ID="Martian27" STYLE="position:absolute">
+  <IMG ID="Martian28" STYLE="position:absolute">
+  <IMG ID="Martian29" STYLE="position:absolute">
+  <IMG ID="Martian30" STYLE="position:absolute">
+  <IMG ID="Martian31" STYLE="position:absolute">
+  <IMG ID="Martian32" STYLE="position:absolute">
+  <IMG ID="Martian33" STYLE="position:absolute">
+  <IMG ID="Martian34" STYLE="position:absolute">
+  <IMG ID="Martian35" STYLE="position:absolute">
+  <IMG ID="Martian36" STYLE="position:absolute">
+  <IMG ID="Martian37" STYLE="position:absolute">
+  <IMG ID="Martian38" STYLE="position:absolute">
+  <IMG ID="Martian39" STYLE="position:absolute">
+  <IMG ID="Martian40" STYLE="position:absolute">
+  <IMG ID="Martian41" STYLE="position:absolute">
+  <IMG ID="Martian42" STYLE="position:absolute">
+  <IMG ID="Martian43" STYLE="position:absolute">
+  <IMG ID="Martian44" STYLE="position:absolute">
+  <IMG ID="Martian45" STYLE="position:absolute">
+  <IMG ID="Martian46" STYLE="position:absolute">
+  <IMG ID="Martian47" STYLE="position:absolute">
+  <IMG ID="Martian48" STYLE="position:absolute">
+  <IMG ID="Martian49" STYLE="position:absolute">
+  <IMG ID="Martian50" STYLE="position:absolute">
+  <IMG ID="Martian51" STYLE="position:absolute">
+  <IMG ID="Martian52" STYLE="position:absolute">
+  <IMG ID="Martian53" STYLE="position:absolute">
+  <IMG ID="Martian54" STYLE="position:absolute">
+  <IMG ID="Fighter"   STYLE="position:absolute">
+  <IMG ID="Bullet0"   STYLE="position:absolute">
+  <IMG ID="Bullet1"   STYLE="position:absolute">
+  <IMG ID="Bullet2"   STYLE="position:absolute">
+  <IMG ID="Bullet3"   STYLE="position:absolute">
+  <IMG ID="Bullet4"   STYLE="position:absolute">
+  <IMG ID="Bullet5"   STYLE="position:absolute">
+  <IMG ID="Bullet6"   STYLE="position:absolute">
+  <IMG ID="Bullet7"   STYLE="position:absolute">
+  <IMG ID="Bullet8"   STYLE="position:absolute">
+  <IMG ID="Bullet9"   STYLE="position:absolute">
+  <IMG ID="Missile"   STYLE="position:absolute">
+  <IMG ID="GameOver"  STYLE="position:absolute">
+  <IMG ID="RegCheckResult" HEIGHT="1" STYLE="visibility:hidden;">
+</BODY>
+</HTML>
