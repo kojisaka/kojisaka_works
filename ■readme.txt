@@ -6,14 +6,14 @@ VC++
 ・SpaceTorpedoGameEx.exe ‥ 宇宙光子魚雷戦ゲーム。矩形と楕円の描画機能のみで作成。同上
 ・GenChord.exe ‥‥‥‥‥‥ コード進行自動生成
 
+Prolog
+・find_route_ex.exe  ‥‥‥ 東北鉄道経路検索。逆向きも可(経由駅数と着駅から発駅検索等)
+
 Delphi
 ・Gobang.exe ‥‥‥‥‥‥‥ 五目並べ
 ・BilliardSimulator.exe  ‥ ビリヤード・シミュレータ
 ・DrawMandelbrot.exe ‥‥‥ マンデルブロー集合模様描画
 ・SolarEclipse.exe ‥‥‥‥ 皆既日食の光景(空の色や明るさ等が肉眼ではどう見えるかを再現)
-
-Prolog
-・find_route_ex.exe  ‥‥‥ 東北鉄道経路検索。逆向きも可(経由駅数と着駅から発駅検索等)
 
 Python
 ・CalcFourArithOp.exe  ‥‥ 四則演算(括弧も可)。整数のみ
