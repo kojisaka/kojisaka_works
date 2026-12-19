@@ -24,7 +24,7 @@ JavaScript(フロントエンド)。
 JavaScript(バックエンド)。Node.js と express 使用
 ・RegDepSt_NodeJSEx.exe  ‥ 事業所登録。メモリ保存版とDB保存版の2種類。後者はMySQL必要
 
-Java(バックエンド)。Spring Boot 使用。実体は src\jre\ 内にあり、それを呼び出して実行。
+Java(バックエンド)。Spring Boot 使用。実体は jre\ 内にあり、それを呼び出して実行。
 ・RegDepStBoot.bat ‥‥‥‥ 事業所登録。メモリ保存版とDB保存版の2種類。後者はMySQL必要
 ・RegDepStBootJPA.bat  ‥‥ 事業所登録。JPA 使用。DB保存版のみ。MySQL必要
 
