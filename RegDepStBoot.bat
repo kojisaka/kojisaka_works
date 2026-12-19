@@ -1,4 +1,4 @@
-cd src\jre\lib
+cd jre\lib
 copy /y /b modules.001+modules.002+modules.003 modules
 cd ..\bin
 start "" java -jar EduSampleBoot-1.jar
