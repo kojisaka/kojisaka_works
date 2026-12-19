@@ -18,8 +18,8 @@ Delphi
 Python
 ・CalcFourArithOp.exe  ‥‥ 四則演算(括弧も可)。整数のみ
 
-JavaScript(フロントエンド)。実体は src\martian_raid\ 内にあり、それを呼び出して実行。
-・martian_raid.bat ‥‥‥‥ 火星人襲来ゲーム
+JavaScript(フロントエンド)。
+・martian_raid_ex.exe  ‥‥ 火星人襲来ゲーム
 
 JavaScript(バックエンド)。Node.js と express 使用
 ・RegDepSt_NodeJSEx.exe  ‥ 事業所登録。メモリ保存版とDB保存版の2種類。後者はMySQL必要
