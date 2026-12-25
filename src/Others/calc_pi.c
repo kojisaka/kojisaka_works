@@ -9,7 +9,8 @@ void addAtan(llong s[], llong x0, llong a, int f);
 void divide(llong x[], llong y[], int n, llong a, int k);
 
 int main(void){
-  static llong s[Num], c;
+  static llong s[Num];
+  llong c;
   int i, j;
   fprintf(stderr, "Calculating PI 100000 digits.  Estimated time is 23 sec.\n\n");
   for(j=0; j<Num; j++)s[j]=0;
@@ -30,7 +31,8 @@ int main(void){
 }
 
 void addAtan(llong s[], llong x0, llong a, int f){
-  static llong x[Num], y[Num], c;
+  static llong x[Num], y[Num];
+  llong c;
   int k, i, j;
   for(j=0; j<Num; j++){x[j]=0; y[j]=0;}
   x[0]=x0*a;
