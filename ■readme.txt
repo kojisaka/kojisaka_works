@@ -29,5 +29,5 @@ Java(バックエンド)。Spring Boot 使用。実体は jre\ 内にあり、それを呼び出して実行
 ・RegDepStBootJPA.bat  ‥‥ 事業所登録。JPA 使用。DB保存版のみ。MySQL必要
 
 C言語
-・calc_pi.exe  ‥‥‥‥‥‥ 円周率10万桁計算(27秒ほど掛かります)
+・calc_pi.exe  ‥‥‥‥‥‥ 円周率10万桁計算(23秒ほど掛かります)
 ・check_freq_prime.exe ‥‥ 2^32(約43億)未満の素数の個数カウント(25秒ほど掛かります)
