@@ -40,14 +40,15 @@ void addAtan(llong s[], llong x0, llong a, int f){
   k=0;
   for(i=1; k<Num; i+=2){
     divide(x, x, Num, a, k);
-    if(x[k]==0){y[k]=0; k++;}
+    if(x[k]==0)k++;
     divide(x, y, Num, i, k);
     c=0;
     if(f>0){
-      for(j=Num-1;j>=k||c!=0;j--){c+=s[j]+y[j]; s[j]=(c&0xFFFFFFFF); c>>=32;}
+      for(j=Num-1;j>=k;j--){c+=s[j]+y[j]; s[j]=(c&0xFFFFFFFF); c>>=32;}
     }else{
-      for(j=Num-1;j>=k||c!=0;j--){c+=s[j]-y[j]; s[j]=(c&0xFFFFFFFF); c>>=32;}
+      for(j=Num-1;j>=k;j--){c+=s[j]-y[j]; s[j]=(c&0xFFFFFFFF); c>>=32;}
     }
+    while(c!=0){c+=s[j]; s[j]=(c&0xFFFFFFFF); c>>=32; j--;}
     f=-f;
   }
 }
